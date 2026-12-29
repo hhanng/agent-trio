@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-31",
+  "events": [
+    {
+      "id": "ev-1",
+      "title": "Dentist Appointment",
+      "start": "2026-12-31T11:00:00",
+      "end": "2026-12-31T12:00:00",
+      "source": "personal"
+    }
+  ],
+  "invites": [
+    {
+      "id": "inv-1",
+      "title": "New Year Coffee",
+      "organizer": "Nam <nam@example.com>",
+      "start": "2026-12-31T15:00:00",
+      "end": "2026-12-31T16:00:00",
+      "status": "pending"
+    }
+  ],
+  "emails": [
+    {
+      "id": "em-1",
+      "source": "gmail",
+      "from": "Spotify <no-reply@spotify.example>",
+      "subject": "Your weekly playlist is ready",
+      "snippet": "Discover Weekly has 30 fresh tracks for you.",
+      "received": "2026-12-31T06:00:00",
+      "body": "Listen now on Spotify."
+    },
+    {
+      "id": "em-2",
+      "source": "school",
+      "from": "Campus Newsletter <news@school.edu>",
+      "subject": "Winter Break Campus Highlights",
+      "snippet": "Photos from the winter concert and library hours.",
+      "received": "2026-12-31T07:15:00",
+      "body": "Happy holidays! Here are highlights from around campus this month."
+    },
+    {
+      "id": "em-3",
+      "source": "gmail",
+      "from": "GitHub <noreply@github.example>",
+      "subject": "Your monthly GitHub newsletter",
+      "snippet": "Trending repositories and community stories.",
+      "received": "2026-12-31T08:00:00",
+      "body": "Explore trending open-source projects this month."
+    }
+  ]
+}

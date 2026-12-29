@@ -61,13 +61,56 @@ def debate(args):
 
 def secretary(args):
     import demo
-    from agents import secretary as agent
+    from agents import google_bridge, secretary as agent
 
-    data_path = ROOT / "evals/secretary/day1.json" if args.demo else Path(args.data)
-    data = agent.load_data(data_path)
-    _, result, path = agent.run(get_llm(args, demo.SECRETARY_SCRIPT), data, out_dir=ROOT / "reports")
+    on_accept = None
+    if args.google and not args.demo:
+        data, on_accept = google_bridge.load_google_day(
+            credentials_path=ROOT / "credentials.json",
+            token_path=ROOT / "token.json",
+        )
+    else:
+        data_path = ROOT / "evals/secretary/day1.json" if args.demo else Path(args.data)
+        data = agent.load_data(data_path)
+    sec, result, path = agent.run(
+        get_llm(args, demo.SECRETARY_SCRIPT),
+        data,
+        out_dir=ROOT / "reports",
+        on_accept=on_accept,
+    )
     show(result)
     print(f"Brief: {path}")
+    if args.notify:
+        google_bridge.notify_mac(
+            "Agent Trio · Daily Brief",
+            f"Accepted {len(sec.accepted)} invite(s), {len(sec.important)} important email(s).",
+        )
+
+
+def eval_secretary(args):
+    import demo
+    from agents import secretary as agent
+
+    all_answers = json.loads((ROOT / "evals/answers/secretary_all.json").read_text(encoding="utf-8"))
+    days = ["day1"] if args.demo else sorted(all_answers)
+    llm = get_llm(args, demo.SECRETARY_SCRIPT)
+    scores = []
+    for day in days:
+        print(f"=== {day} ===")
+        data = agent.load_data(ROOT / f"evals/secretary/{day}.json")
+        sec, result, _ = agent.run(llm, data, approve=lambda _: False, out_dir=ROOT / "reports")
+        if result.stopped != "done":
+            sys.exit(f"{day} did not finish ({result.stopped}): {result.text}")
+        s = agent.score(sec, all_answers[day])
+        scores.append(s)
+        print(json.dumps(s, indent=2))
+    avg_p = sum(s["email_precision"] for s in scores) / len(scores)
+    avg_r = sum(s["email_recall"] for s in scores) / len(scores)
+    free_ok = sum(s["free_invites_accepted"] for s in scores)
+    free_tot = sum(s["free_invites_total"] for s in scores)
+    conf_ok = sum(s["conflicts_detected"] for s in scores)
+    conf_tot = sum(s["conflicts_total"] for s in scores)
+    print(f"\nsecretary ({len(scores)} day(s)): invites {free_ok}/{free_tot}, conflicts {conf_ok}/{conf_tot}, email precision {avg_p:.2f}, recall {avg_r:.2f}")
 
 
 def eval_folder(name):
@@ -138,7 +181,12 @@ def main(argv=None):
 
     p = sub.add_parser("secretary", parents=[common], help="auto-accept free invites, ask on conflicts, brief Gmail/School")
     p.add_argument("--data", default=str(ROOT / "evals/secretary/day1.json"), help="JSON file with calendar + email data")
+    p.add_argument("--google", action="store_true", help="use live Google Calendar and Gmail via OAuth")
+    p.add_argument("--notify", action="store_true", help="send a macOS notification when done")
     p.set_defaults(run=secretary, needs=None)
+
+    p = sub.add_parser("eval-secretary", parents=[common], help="score the secretary agent on multi-day offline scenarios")
+    p.set_defaults(run=eval_secretary, needs=None)
 
     p = sub.add_parser("eval", parents=[common], help="score the repo agent on planted bugs")
     p.add_argument("--set", default="dev", choices=["mini", "dev", "dev_hard", "clean", "test"])

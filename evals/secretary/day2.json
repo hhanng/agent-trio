@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-30",
+  "events": [
+    {
+      "id": "ev-1",
+      "title": "Algorithms Midterm Review",
+      "start": "2026-12-30T13:00:00",
+      "end": "2026-12-30T15:00:00",
+      "source": "school"
+    }
+  ],
+  "invites": [
+    {
+      "id": "inv-1",
+      "title": "Team Standup",
+      "organizer": "Alex <alex@team.example>",
+      "start": "2026-12-30T09:30:00",
+      "end": "2026-12-30T10:00:00",
+      "status": "pending"
+    },
+    {
+      "id": "inv-2",
+      "title": "Study Group",
+      "organizer": "Linh <linh@school.edu>",
+      "start": "2026-12-30T14:00:00",
+      "end": "2026-12-30T15:00:00",
+      "status": "pending"
+    }
+  ],
+  "emails": [
+    {
+      "id": "em-1",
+      "source": "school",
+      "from": "Prof. Chen <chen@school.edu>",
+      "subject": "Room change for Algorithms Midterm Review",
+      "snippet": "Today's review moved from Hall B to Science 204.",
+      "received": "2026-12-30T07:50:00",
+      "body": "Hi everyone, please note today's 1 PM Algorithms review has moved to Science Building Room 204."
+    },
+    {
+      "id": "em-2",
+      "source": "gmail",
+      "from": "Tech Digest <digest@news.example>",
+      "subject": "URGENT: 7 frameworks you must learn in 2027!",
+      "snippet": "Click to read our top picks for developers.",
+      "received": "2026-12-30T07:00:00",
+      "body": "Don't miss out on the hottest frameworks this year! Subscribe to Pro for $9/month."
+    },
+    {
+      "id": "em-3",
+      "source": "gmail",
+      "from": "LinkedIn <jobs-noreply@linkedin.example>",
+      "subject": "12 new AI Engineer jobs match your profile",
+      "snippet": "See who is hiring near you.",
+      "received": "2026-12-30T06:30:00",
+      "body": "Automated daily job digest from LinkedIn."
+    },
+    {
+      "id": "em-4",
+      "source": "gmail",
+      "from": "Landlord <rent@apartments.example>",
+      "subject": "January rent reminder — due Jan 1",
+      "snippet": "Please submit your January rent payment before 5 PM on Jan 1.",
+      "received": "2026-12-30T08:10:00",
+      "body": "Friendly reminder that January rent is due on Jan 1. Late fee applies after Jan 3."
+    }
+  ]
+}

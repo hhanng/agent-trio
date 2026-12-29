@@ -200,8 +200,8 @@ def load_data(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
-def run(llm, data, approve=ask_human, max_steps=25, log=print, out_dir="reports", language="Vietnamese"):
-    sec = Secretary(data)
+def run(llm, data, approve=ask_human, max_steps=25, log=print, out_dir="reports", language="Vietnamese", on_accept=None):
+    sec = Secretary(data, on_accept=on_accept)
     goal = f"Prepare today's Daily Brief ({sec.date}): handle all pending calendar invites and flag important Gmail/School emails. Write summaries in {language}."
     result = run_agent(llm, SYSTEM, goal, sec.tools(), max_steps, approve=approve, log=log)
     folder = Path(out_dir)

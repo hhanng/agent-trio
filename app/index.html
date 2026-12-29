@@ -18,7 +18,7 @@ body{font:400 16px/1.55 BVP,system-ui,sans-serif;background:var(--wine);color:va
 button,textarea{font:inherit;color:inherit;border-radius:0}
 button{cursor:pointer}
 :focus-visible{outline:4px solid var(--butter);outline-offset:-4px}
-nav{display:grid;grid-template-rows:repeat(3,1fr);border-right:var(--rule);min-height:0}
+nav{display:grid;grid-template-rows:repeat(4,1fr);border-right:var(--rule);min-height:0}
 nav button{background:none;border:0;border-bottom:var(--rule);text-align:left;padding:22px 24px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;min-height:0}
 nav button:last-child{border-bottom:0}
 nav b{font-weight:900;font-size:clamp(28px,3.7vw,46px);line-height:1.08;letter-spacing:-.03em}
@@ -28,7 +28,11 @@ nav [aria-pressed=true]{background:var(--rose);color:var(--deep)}
 nav [aria-pressed=true] span{color:var(--deep)}
 nav button:disabled{cursor:default}
 nav button:disabled:not([aria-pressed=true]){opacity:.4;background:none}
-main{display:grid;grid-template-rows:auto 1fr auto;min-height:0;min-width:0}
+main{display:grid;grid-template-rows:auto auto 1fr auto;min-height:0;min-width:0}
+.ticker{border-bottom:var(--rule);background:var(--deep);color:var(--rose);overflow:hidden;white-space:nowrap;padding:7px 0;font-size:13px;font-weight:600;letter-spacing:.02em}
+.ticker span{display:inline-block;padding-left:100%;animation:marquee 28s linear infinite}
+.ticker:hover span{animation-play-state:paused}
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
 form{border-bottom:var(--rule);display:grid;grid-template-columns:1fr auto}
 textarea{display:block;width:100%;height:118px;resize:none;background:none;border:0;padding:22px 26px;font-size:19px;line-height:1.45}
 textarea:focus-visible{outline:3px solid var(--rose);outline-offset:-3px}
@@ -78,7 +82,7 @@ textarea::placeholder{color:var(--dust);opacity:1}
 #ask button:hover:focus-visible{outline-color:var(--butter)}
 @media(max-width:760px){
 body{grid-template-columns:1fr;grid-template-rows:auto 1fr}
-nav{grid-template-rows:none;grid-template-columns:repeat(3,1fr);border-right:0;border-bottom:var(--rule)}
+nav{grid-template-rows:none;grid-template-columns:repeat(4,1fr);border-right:0;border-bottom:var(--rule)}
 nav button{border-bottom:0;border-right:var(--rule);padding:14px}
 nav button:last-child{border-right:0}
 nav b{font-size:21px}nav span{display:none}
@@ -91,8 +95,10 @@ nav b{font-size:21px}nav span{display:none}
 <button data-agent="browser"><b>Lướt web</b><span>Tự mở trang, bấm và điền giùm bạn</span></button>
 <button data-agent="repo"><b>Soi code</b><span>Đọc cả folder, chỉ ra bug và cách sửa</span></button>
 <button data-agent="debate"><b>Tranh luận</b><span>Hai bên cãi nhau, một bên chốt</span></button>
+<button data-agent="secretary"><b>Thư ký</b><span>Tự nhận lịch trống, hỏi khi trùng, lọc Gmail &amp; School</span></button>
 </nav>
 <main>
+<div class="ticker" aria-label="Giới thiệu"><span>AGENT TRIO · 1 vòng lặp tự viết, 0 framework · Lướt web có chốt duyệt · Soi code 0.98 recall trên dev_hard · Tranh luận đa góc nhìn · Thư ký tự nhận lịch trống, hỏi khi trùng lịch cá nhân, tóm tắt Gmail &amp; School mỗi ngày</span></div>
 <form id="form">
 <textarea id="text" aria-label="Nội dung"></textarea>
 <div class="side">
@@ -115,11 +121,17 @@ const AGENTS = {
     tries: ["Vào news.ycombinator.com, tóm tắt 3 tin đầu", "Vào vi.wikipedia.org, tìm trang về bún bò Huế và tóm tắt"] },
   repo: { ask: "Chọn folder, hoặc dán đường dẫn vào đây", note: "Code trong folder được gửi lên Gemini, nên đừng chọn project có thông tin riêng tư. Agent chỉ đọc, không sửa file.", tries: [] },
   debate: { ask: "Bạn đang phân vân chuyện gì?", note: "Càng nhiều chi tiết thật (thời gian, tiền, hạn chót), kết luận càng sát.",
-    tries: ["Mỗi tuần rảnh 6 tiếng, nên học PyTorch hay build thêm agent?", "Nên làm một project lớn hay ba project nhỏ để xin internship?"] }
+    tries: ["Mỗi tuần rảnh 6 tiếng, nên học PyTorch hay build thêm agent?", "Nên làm một project lớn hay ba project nhỏ để xin internship?"] },
+  secretary: { ask: "Gõ 'google' để dùng Gmail/Calendar thật, hoặc để mặc định chạy dữ liệu mẫu", note: "Tự động accept lịch mời không trùng, hỏi bạn trước khi nhận lịch bị trùng với lịch cá nhân, và tóm tắt Gmail/School quan trọng.",
+    tries: ["evals/secretary/day1.json", "google"] }
 };
 const TOOLS = { open_page: a => `Mở ${a.url}`, click: a => `Bấm mục số ${a.number}`, type_text: a => `Gõ “${a.text}”`, press_enter: () => "Nhấn Enter",
   download: () => "Tải file", recent_changes: () => "Xem thay đổi gần đây", list_files: () => "Xem danh sách file", read_file: a => `Đọc ${a.path}`,
-  search: a => `Tìm “${a.text}”`, report_bug: a => `Ghi lại bug ở ${a.path}` };
+  search: a => `Tìm “${a.text}”`, report_bug: a => `Ghi lại bug ở ${a.path}`,
+  list_calendar_events: () => "Xem lịch cá nhân", list_pending_invites: () => "Xem lời mời đang chờ",
+  check_conflict: a => `Kiểm tra trùng lịch (${a.invite_id})`, accept_invite: a => `Chấp nhận lời mời (${a.invite_id})`,
+  list_emails: a => `Quét email (${a.source || "all"})`, read_email: a => `Đọc email ${a.email_id}`,
+  flag_important: a => `Đánh dấu email quan trọng (${a.email_id})` };
 let agent = "debate", running = false, asking = null, drafts = {};
 
 async function post(path, body = {}) {
@@ -198,6 +210,25 @@ const SHOW = {
     for (const b of e.bugs) {
       const c = el("article", `bug ${b.severity}`);
       c.append(el("h2", "", b.title), el("p", "where", `${b.path}, dòng ${b.line}. Mức độ: ${{ high: "nặng", medium: "vừa", low: "nhẹ" }[b.severity]}`), el("pre", "", b.quote), el("p", "text", b.why), el("p", "text", `Cách sửa: ${b.fix}`));
+      out.append(c);
+    }
+    const r = el("button", "plain", "Mở báo cáo"); r.type = "button"; r.onclick = () => post("/report"); out.append(r);
+  },
+  brief(e) {
+    bottom(el("p", "answer", `Daily Brief (${e.date}): đã nhận ${e.accepted.length} lịch mời, ${e.important.length} email quan trọng.`));
+    for (const inv of e.accepted) {
+      const c = el("article", "bug");
+      c.append(el("h2", "", `Đã nhận lịch: ${inv.title}`), el("p", "where", `Từ ${inv.organizer} · ${inv.start} → ${inv.end}`));
+      out.append(c);
+    }
+    for (const cf of e.conflicts) {
+      const c = el("article", "bug high");
+      c.append(el("h2", "", `Chưa nhận (trùng lịch): ${cf.title}`), el("p", "where", `Từ ${cf.organizer} · Trùng với: ${cf.conflicts.join(", ")}`));
+      out.append(c);
+    }
+    for (const em of e.important) {
+      const c = el("article", "bug");
+      c.append(el("h2", "", `[${em.source}/${em.category}] ${em.subject}`), el("p", "where", `Từ ${em.from}`), el("p", "text", em.summary), el("p", "text", `Cần làm: ${em.action}`));
       out.append(c);
     }
     const r = el("button", "plain", "Mở báo cáo"); r.type = "button"; r.onclick = () => post("/report"); out.append(r);

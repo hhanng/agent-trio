@@ -67,7 +67,7 @@ class Jobs:
 
     def start(self, agent, text):
         text = text.strip()
-        if agent not in ("browser", "repo", "debate") or not text:
+        if agent not in ("browser", "repo", "debate", "secretary") or not text:
             raise ValueError("Chưa có nội dung để chạy.")
         with self.changed:
             if self.running():
@@ -154,3 +154,38 @@ class Jobs:
         verdict, _ = debate.run(llm, text, log=self.log)
         self.check()
         self.emit("verdict", **verdict)
+
+    def run_secretary(self, llm, text):
+        from agents import google_bridge, secretary
+
+        on_accept = None
+        if text.strip().lower() == "google":
+            data, on_accept = google_bridge.load_google_day(
+                credentials_path=ROOT / "credentials.json",
+                token_path=ROOT / "token.json",
+            )
+        else:
+            p = Path(text).expanduser()
+            data = secretary.load_data(p if p.is_file() else ROOT / "evals/secretary/day1.json")
+        sec, result, path = secretary.run(
+            llm,
+            data,
+            approve=self.approve,
+            log=self.log,
+            out_dir=self.reports,
+            language="Vietnamese",
+            on_accept=on_accept,
+        )
+        self.last_report = path
+        self.emit(
+            "brief",
+            date=sec.date,
+            accepted=sec.accepted,
+            conflicts=[
+                {"title": inv["title"], "organizer": inv["organizer"], "conflicts": sec.conflicts_seen[inv["id"]]}
+                for inv in sec.invites.values()
+                if inv.get("status", "pending") == "pending" and inv["id"] in sec.conflicts_seen
+            ],
+            important=sec.important,
+        )
+        self.finish(result)

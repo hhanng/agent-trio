@@ -1,4 +1,6 @@
 google-genai>=3.12
+google-api-python-client>=2.140
+google-auth-oauthlib>=1.2
 playwright>=1.50
 python-dotenv>=1.0
 pytest>=8.0
