@@ -67,7 +67,7 @@ class Jobs:
 
     def start(self, agent, text):
         text = text.strip()
-        if agent not in ("browser", "repo", "debate", "secretary") or not text:
+        if agent not in ("browser", "repo", "debate", "secretary", "imessage") or not text:
             raise ValueError("Chưa có nội dung để chạy.")
         with self.changed:
             if self.running():
@@ -148,6 +148,12 @@ class Jobs:
         self.emit("bugs", name=repo.root.name, bugs=sorted(repo.bugs, key=lambda b: order.index(b["severity"])))
         self.finish(result)
 
+    def run_imessage(self, llm, text):
+        from agents import imessage_bridge
+
+        _, result = imessage_bridge.run(llm, text, log=self.log)
+        self.finish(result)
+
     def run_debate(self, llm, text):
         from agents import debate
 
@@ -188,4 +194,10 @@ class Jobs:
             ],
             important=sec.important,
         )
+        self.finish(result)
+
+    def run_imessage(self, llm, text):
+        from agents import imessage_bridge
+
+        _, result = imessage_bridge.run(llm, text, log=self.log)
         self.finish(result)

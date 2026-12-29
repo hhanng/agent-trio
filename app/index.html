@@ -25,7 +25,7 @@ body{font:400 16px/1.55 BVP,system-ui,sans-serif;background:var(--wine);color:va
 button,textarea{font:inherit;color:inherit;border-radius:0}
 button{cursor:pointer}
 :focus-visible{outline:4px solid var(--butter);outline-offset:-4px}
-nav{display:grid;grid-template-rows:repeat(4,1fr);border-right:var(--rule);min-height:0}
+nav{display:grid;grid-template-rows:repeat(5,1fr);border-right:var(--rule);min-height:0}
 nav button{background:none;border:0;border-bottom:var(--rule);text-align:left;padding:22px 24px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;min-height:0}
 nav button:last-child{border-bottom:0}
 nav b{font-weight:900;font-size:clamp(28px,3.7vw,46px);line-height:1.08;letter-spacing:-.03em}
@@ -97,7 +97,7 @@ textarea::placeholder{color:var(--dust);opacity:1}
 #ask button:hover:focus-visible{outline-color:var(--butter)}
 @media(max-width:760px){
 body{grid-template-columns:1fr;grid-template-rows:auto 1fr}
-nav{grid-template-rows:none;grid-template-columns:repeat(4,1fr);border-right:0;border-bottom:var(--rule)}
+nav{grid-template-rows:none;grid-template-columns:repeat(5,1fr);border-right:0;border-bottom:var(--rule)}
 nav button{border-bottom:0;border-right:var(--rule);padding:14px}
 nav button:last-child{border-right:0}
 nav b{font-size:21px}nav span{display:none}
@@ -111,6 +111,7 @@ nav b{font-size:21px}nav span{display:none}
 <button data-agent="repo"><b>Soi code</b><span>Đọc cả folder, chỉ ra bug và cách sửa</span></button>
 <button data-agent="debate"><b>Tranh luận</b><span>Hai bên cãi nhau, một bên chốt</span></button>
 <button data-agent="secretary"><b>Thư ký</b><span>Tự nhận lịch trống, hỏi khi trùng, lọc Gmail &amp; School</span></button>
+<button data-agent="imessage"><b>iMessage</b><span>Voice Twin · Nhắn đúng giọng &amp; hộp thư duyệt</span></button>
 </nav>
 <main>
 <div class="topbar">
@@ -146,7 +147,9 @@ const AGENTS = {
   debate: { ask: "Bạn đang phân vân chuyện gì?", note: "Càng nhiều chi tiết thật (thời gian, tiền, hạn chót), kết luận càng sát.",
     tries: ["Mỗi tuần rảnh 6 tiếng, nên học PyTorch hay build thêm agent?", "Nên làm một project lớn hay ba project nhỏ để xin internship?"] },
   secretary: { ask: "Gõ 'google' để dùng Gmail/Calendar thật, hoặc để mặc định chạy dữ liệu mẫu", note: "Tự động accept lịch mời không trùng, hỏi bạn trước khi nhận lịch bị trùng với lịch cá nhân, và tóm tắt Gmail/School quan trọng.",
-    tries: ["evals/secretary/day1.json", "google"] }
+    tries: ["evals/secretary/day1.json", "google"] },
+  imessage: { ask: "Nhờ iMessage Hub kiểm tra tin nhắn cần trả lời, hoặc soạn nháp đúng giọng bạn...", note: "Kết nối trực tiếp tới dịch vụ iMessage Hub độc lập (127.0.0.1:8765). Luôn gọi voice_get_profile trước khi soạn nháp và dùng gửi 2 bước an toàn.",
+    tries: ["Kiểm tra hộp thư triage xem có tin nhắn nào cần trả lời không", "Kiểm tra trạng thái iMessage Hub và danh sách draft đang chờ"] }
 };
 const TOOLS = { open_page: a => `Mở ${a.url}`, click: a => `Bấm mục số ${a.number}`, type_text: a => `Gõ “${a.text}”`, press_enter: () => "Nhấn Enter",
   download: () => "Tải file", recent_changes: () => "Xem thay đổi gần đây", list_files: () => "Xem danh sách file", read_file: a => `Đọc ${a.path}`,
@@ -154,7 +157,11 @@ const TOOLS = { open_page: a => `Mở ${a.url}`, click: a => `Bấm mục số $
   list_calendar_events: () => "Xem lịch cá nhân", list_pending_invites: () => "Xem lời mời đang chờ",
   check_conflict: a => `Kiểm tra trùng lịch (${a.invite_id})`, accept_invite: a => `Chấp nhận lời mời (${a.invite_id})`,
   list_emails: a => `Quét email (${a.source || "all"})`, read_email: a => `Đọc email ${a.email_id}`,
-  flag_important: a => `Đánh dấu email quan trọng (${a.email_id})` };
+  flag_important: a => `Đánh dấu email quan trọng (${a.email_id})`,
+  imsg_status: () => "Kiểm tra trạng thái iMessage Hub", imsg_list_chats: a => `Tìm cuộc trò chuyện (${a.query || "gần đây"})`,
+  imsg_read_chat: a => `Đọc đoạn chat (${a.contact || ""})`, imsg_get_triage_inbox: () => "Xem hộp thư triage 24/7",
+  voice_get_profile: a => `Tải Voice Twin (${a.contact || "mặc định"})`, draft_create: a => `Tạo bản nháp gửi ${a.recipient_name || a.recipient_handle}`,
+  draft_request_send: a => `Yêu cầu gửi an toàn (${a.draft_id})` };
 let agent = "debate", running = false, asking = null, drafts = {};
 
 async function post(path, body = {}) {
@@ -171,8 +178,47 @@ function bottom(e) {
   if (near) out.scrollTop = out.scrollHeight;
 }
 function fail(message) { bottom(el("p", "fail", message)); }
+function renderImessageCard(container) {
+  const card = el("article", "bug");
+  const head = el("h2", "", "iMessage Hub · Standalone Voice Twin");
+  const statusLine = el("p", "where", "Đang kiểm tra 127.0.0.1:8765...");
+  const svg = document.createElement("img");
+  svg.src = "/imessage/flow.svg";
+  svg.alt = "Han Han AI to Voice Twin Hub to iMessage animated flow";
+  svg.style.cssText = "width:100%;max-width:740px;height:auto;display:block;margin:12px 0;border-radius:12px";
+  const actions = el("div", "");
+  actions.style.cssText = "display:flex;gap:10px;flex-wrap:wrap;margin-top:12px";
+  const openBtn = el("button", "plain", "Mở Approval Inbox (8765) ↗");
+  openBtn.type = "button";
+  openBtn.onclick = () => window.open("http://127.0.0.1:8765/", "_blank", "noopener");
+  const rebuildBtn = el("button", "plain", "Rebuild Voice Twin");
+  rebuildBtn.type = "button";
+  rebuildBtn.onclick = async () => {
+    rebuildBtn.disabled = true; rebuildBtn.textContent = "Đang build Voice Twin...";
+    const res = await post("/imessage/rebuild-voice");
+    rebuildBtn.disabled = false; rebuildBtn.textContent = "Rebuild Voice Twin";
+    statusLine.textContent = res.ok ? "Đã cập nhật Voice Twin thành công!" : `Lỗi: ${res.error || "không rõ"}`;
+  };
+  const refreshBtn = el("button", "plain", "Làm mới");
+  refreshBtn.type = "button";
+  async function loadStatus() {
+    try {
+      const r = await fetch(`/imessage/status?token=${encodeURIComponent(token)}`);
+      const d = await r.json();
+      statusLine.textContent = d.online
+        ? `● Online · chat.db: ${d.chat_db_readable ? "OK" : "Fallback"} · Pending drafts: ${d.pending_drafts} · Triage mới: ${d.new_triage_events}`
+        : `○ Offline (127.0.0.1:8765 chưa chạy)${d.error ? " · " + d.error : ""}`;
+    } catch { statusLine.textContent = "○ Không kiểm tra được trạng thái iMessage Hub."; }
+  }
+  refreshBtn.onclick = loadStatus;
+  actions.append(openBtn, rebuildBtn, refreshBtn);
+  card.append(head, statusLine, svg, actions);
+  container.append(card);
+  loadStatus();
+}
 function hint() {
   out.replaceChildren();
+  if (agent === "imessage") renderImessageCard(out);
   const a = AGENTS[agent], box = el("div", "hint");
   box.append(el("p", "", a.note));
   for (const t of a.tries) { const b = el("button", "", t); b.type = "button"; b.onclick = () => { text.value = t; text.focus(); }; box.append(b); }

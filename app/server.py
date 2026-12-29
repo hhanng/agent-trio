@@ -95,6 +95,20 @@ class Handler(BaseHTTPRequestHandler):
             font = HERE / "fonts" / Path(url.path).name
             if font.suffix == ".woff2" and font.is_file():
                 return self.send(font.read_bytes(), "font/woff2")
+        if url.path == "/imessage/flow.svg":
+            from agents import imessage_bridge
+
+            if imessage_bridge.FLOW_SVG_PATH.is_file():
+                return self.send(imessage_bridge.FLOW_SVG_PATH.read_bytes(), "image/svg+xml")
+            return self.send({"error": "svg not found"}, status=404)
+        if url.path == "/imessage/status":
+            query = parse_qs(url.query)
+            tok = self.headers.get("X-Token") or query.get("token", [""])[0]
+            if not self.allowed(tok):
+                return self.send({"error": "wrong token"}, status=403)
+            from agents import imessage_bridge
+
+            return self.send(imessage_bridge.dashboard_status())
         if url.path == "/events":
             query = parse_qs(url.query)
             if not self.allowed(query.get("token", [""])[0]):
@@ -137,6 +151,13 @@ class Handler(BaseHTTPRequestHandler):
             elif self.path == "/report":
                 if jobs.last_report:
                     subprocess.Popen(["open", "-e", str(jobs.last_report)])
+            elif self.path == "/imessage/rebuild-voice":
+                from agents import imessage_bridge
+
+                try:
+                    return self.send({"ok": True, "result": imessage_bridge.rebuild_voice_twin()})
+                except Exception as e:
+                    return self.send({"error": str(e)[:300]}, status=502)
             else:
                 return self.send({"error": "not found"}, status=404)
         except ValueError as e:
