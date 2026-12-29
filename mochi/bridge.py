@@ -1,6 +1,7 @@
 """Internal bridge between agent-trio and the isolated Mochi modules (Mark LVIII + OpenJarvis)."""
 import json
 import os
+import re
 import signal
 import subprocess
 from datetime import datetime
@@ -14,6 +15,19 @@ STATE_FILE = MOCHI_DIR / "state.json"
 DALLAS_TZ = ZoneInfo("America/Chicago")
 
 MORNING_APPS = ("Spotify", "Google Chrome", "Visual Studio Code")
+
+# Phase 5 deterministic router: prevents Mark LVIII and OpenJarvis from both answering one request.
+_OPENJARVIS_PATTERNS = re.compile(
+    r"\b(briefing|digest|morning summary|email|gmail|inbox|calendar|schedule|memory|remember|recall|offline|local)\b",
+    re.I,
+)
+
+
+def route(request_text: str) -> str:
+    """Decide which engine owns a request: 'openjarvis' (brain/memory/briefing) or 'mark_lviii' (voice/PC control)."""
+    if _OPENJARVIS_PATTERNS.search(request_text or ""):
+        return "openjarvis"
+    return "mark_lviii"
 
 
 def dallas_today(now=None):
@@ -51,6 +65,7 @@ def status():
     """Report installation and live status of Mochi's voice/HUD (Mark LVIII) and local brain (OpenJarvis)."""
     mark_py = MARK_DIR / ".venv/bin/python"
     mark_key = MARK_DIR / "config/api_keys.json"
+    oj_bin = OPENJARVIS_DIR / ".venv/bin/jarvis"
     state = _load_state()
     return {
         "name": "Mochi",
@@ -59,6 +74,7 @@ def status():
         "mark_lviii_venv": mark_py.is_file(),
         "mark_lviii_configured": mark_key.is_file(),
         "openjarvis_cloned": OPENJARVIS_DIR.is_dir(),
+        "openjarvis_ready": oj_bin.is_file(),
         "last_morning_routine": state.get("last_morning_routine", ""),
     }
 
@@ -94,6 +110,23 @@ def launch_mark_lviii():
         cwd=str(MARK_DIR),
         start_new_session=True,
     )
+
+
+def ask_local_brain(prompt: str, model: str = "qwen2.5:3b", timeout: int = 90) -> str:
+    """Query OpenJarvis locally via Ollama (zero cloud API cost)."""
+    oj = OPENJARVIS_DIR / ".venv/bin/jarvis"
+    if not oj.is_file():
+        raise RuntimeError("OpenJarvis is not installed yet. Run Phase 4 setup first.")
+    out = subprocess.run(
+        [str(oj), "ask", "--engine", "ollama", "--model", model, prompt],
+        cwd=str(OPENJARVIS_DIR),
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+    )
+    if out.returncode != 0:
+        raise RuntimeError(out.stderr.strip() or out.stdout.strip() or "OpenJarvis failed")
+    return out.stdout.strip()
 
 
 def wake(run_morning=True):

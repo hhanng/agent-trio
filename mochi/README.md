@@ -1,25 +1,63 @@
-# Mochi (Personal AI Assistant Module)
+# MOCHI — Han's Personal AI Assistant
 
-Isolated module inside `agent-trio` combining:
-1. **Face, real-time voice (Gemini Live) & PC control:** [FatihMakes/Mark-LVIII](https://github.com/FatihMakes/Mark-LVIII) (`mochi/mark-lviii/`, CC BY-NC 4.0 — personal, non-commercial use).
-2. **Local brain, long-term memory & daily briefing (Phase 4):** [open-jarvis/openjarvis](https://github.com/open-jarvis/openjarvis) (`mochi/openjarvis/`, Apache 2.0).
+An isolated module inside `agent-trio` that pairs a real-time voice/HUD body with a local-first memory & briefing brain.
 
-Both upstream repositories live in gitignored subfolders with their own Python 3.11 virtual environments so they never mix dependencies, licenses, or secrets with `agent-trio`.
+## Architecture (Phase 5)
 
-## Interface
-`agent-trio` talks to Mochi only through `mochi/bridge.py`:
-- `status()` — checks whether Mark LVIII / OpenJarvis venvs and local configs are ready.
-- `launch_mark_lviii()` — launches the Mark LVIII HUD/voice app in its isolated `.venv`.
+```text
+           [ Click Menu Bar / Ctrl+Space / Wake Word / Phase 7 Hardware ]
+                                       │
+                                 mochi/bridge.py
+                             (deterministic router)
+                        ┌──────────────┴──────────────┐
+                        ▼                             ▼
+           mochi/mark-lviii/                 mochi/openjarvis/
+        Face · Voice · PC Control          Local Brain · Briefing
+        (Gemini Live · PyQt6 HUD)          (Ollama qwen2.5:3b)
+        • Open Spotify/Chrome/Editor       • Morning digest & memory
+        • Volume & window control          • Read-only Gmail/Calendar
+        • Confirm gate: shutdown/delete    • Offline Q&A (0 cloud cost)
+```
 
-## API Keys & Secrets
-- Mark LVIII stores its Gemini API key in `mochi/mark-lviii/config/api_keys.json` (gitignored in both `mochi/mark-lviii/.gitignore` and `agent-trio/.gitignore`).
-- Never commit API keys or OAuth tokens.
+### Routing Rule (no double-answers)
+`mochi.bridge.route(request_text)` assigns every request to **exactly one** system:
+- **OpenJarvis** owns: `briefing`, `digest`, `email`, `gmail`, `inbox`, `calendar`, `schedule`, `memory`, `recall`, `offline/local`.
+- **Mark LVIII** owns: real-time voice conversation, HUD, opening apps, volume, window management, browser control, and desktop actions.
+
+## Daily Usage
+- **Click to wake / sleep (no clap trigger):** Click the `🤖` icon on the macOS menu bar → **`Đánh thức / Tắt Mochi (Voice HUD)`**.
+  - First wake-up each Dallas day (`America/Chicago`) automatically opens **Spotify**, **Google Chrome**, and **Visual Studio Code**.
+  - Clicking again cleanly stops/mutes Mochi.
+- **Push-to-Talk:** Hold **`Ctrl + Space`** while Mochi's window is focused.
+- **Local brain test (0 API cost):**
+  ```bash
+  mochi/openjarvis/.venv/bin/jarvis ask --engine ollama --model qwen2.5:3b "Good morning"
+  ```
+- **Connect Gmail & Google Calendar (read-only first) in OpenJarvis:**
+  ```bash
+  mochi/openjarvis/.venv/bin/jarvis connect gdrive
+  mochi/openjarvis/.venv/bin/jarvis digest --fresh
+  ```
+
+## Safety & Secrets
+- Irreversible actions (**shutdown, restart, delete file, send message**) require an explicit on-screen **CONFIRM** button click (`core/confirm.py`) — the model cannot confirm its own actions.
+- All keys and tokens are local-only and gitignored:
+  - Mark LVIII Gemini key: `mochi/mark-lviii/config/api_keys.json`
+  - OpenJarvis config & OAuth: `~/.openjarvis/`
+  - Mochi daily state: `mochi/state.json`
 
 ## Roadmap
-- **Phase 0:** Mac M2 hardware, Python 3.11, audio, and disk check.
-- **Phase 1:** Mark LVIII installed & verified (voice + app/volume control).
-- **Phase 2:** Personalize as **Mochi** (greets Han, Dallas time, morning routine, confirmation for irreversible actions).
-- **Phase 3:** Click / global shortcut / wake-word activation (no clap trigger).
-- **Phase 4:** OpenJarvis + Ollama small local model (`1.5B–3B` for 8 GB RAM) + Gmail/Calendar read-only briefing.
-- **Phase 5:** Route voice/PC tasks to Mark LVIII and memory/briefing tasks to OpenJarvis.
-- **Phase 7 (prep):** Local HTTP webhook endpoint for Arduino Uno R4 WiFi sentry & desk robot.
+- **Phase 6 (Cloud 24/7 — skipped for now per Han):** Move OpenJarvis + scheduled briefings to a free/cheap VPS (e.g. Oracle Cloud Always Free ARM or Hetzner CX22) talking to local Mark LVIII over HTTPS + Bearer token.
+- **Phase 7 (Hardware Webhook — interface ready):** Start `mochi/webhook.py` on your home LAN so an Arduino Uno R4 WiFi sentry or Furbo desk robot can trigger Mochi:
+  ```bash
+  MOCHI_WEBHOOK_TOKEN="pick-a-secret" .venv/bin/python mochi/webhook.py
+  # Arduino / robot sends:
+  # POST http://<mac-lan-ip>:47620/wake
+  # Authorization: Bearer <MOCHI_WEBHOOK_TOKEN>
+  # {"source": "arduino-sentry", "event": "person_detected"}
+  ```
+
+## Credits & Licenses
+- **Mark LVIII** by [FatihMakes](https://github.com/FatihMakes/Mark-LVIII) — Creative Commons Attribution-NonCommercial 4.0 (CC BY-NC 4.0, personal non-commercial use).
+- **OpenJarvis** by [Stanford SAIL / Hazy Research](https://github.com/open-jarvis/openjarvis) — Apache 2.0 License.
+- Both upstream repos live in gitignored subfolders with separate Python 3.11 virtual environments.
