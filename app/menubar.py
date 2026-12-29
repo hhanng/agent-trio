@@ -186,6 +186,7 @@ def run_menubar():
             self.menu = [
                 self.status_item,
                 None,
+                rumps.MenuItem("Đánh thức / Tắt Mochi (Voice HUD)", callback=self.toggle_mochi),
                 rumps.MenuItem("Mở cửa sổ Agent Trio", callback=self.open_app),
                 rumps.MenuItem("Thư ký: Đọc lịch & Gmail ngay", callback=self.check_now),
                 rumps.MenuItem("Xem biểu đồ tiến độ (Ngày/Tháng/Năm)", callback=self.open_progress),
@@ -233,6 +234,18 @@ def run_menubar():
 
         def open_app(self, _):
             subprocess.Popen([str(ROOT / ".venv/bin/python"), str(ROOT / "app/server.py"), "--detach"])
+
+        def toggle_mochi(self, _):
+            from mochi import bridge
+
+            res = bridge.toggle(run_morning=True)
+            if res["awake"]:
+                msg = "Chào buổi sáng Han! Mochi đã mở Spotify, Chrome & editor." if res.get("ran_morning_routine") else "Mochi đã thức dậy!"
+                self.status_item.title = "Mochi: Đang thức (Voice HUD)"
+                self.peek(msg, seconds=6.0)
+            else:
+                self.status_item.title = "Mochi: Đã tắt tiếng / ngủ"
+                self.peek("Mochi đi ngủ đây.", seconds=4.0)
 
         def open_progress(self, _):
             summary, path = progress.generate_progress_report()

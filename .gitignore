@@ -8,3 +8,7 @@ downloads/
 .DS_Store
 credentials.json
 token.json
+mochi/mark-lviii/
+mochi/openjarvis/
+mochi/**/.env
+mochi/state.json
