@@ -240,7 +240,7 @@ def run_menubar():
 
             res = bridge.toggle(run_morning=True)
             if res["awake"]:
-                msg = "Chào buổi sáng Han! Mochi đã mở Spotify, Chrome & editor." if res.get("ran_morning_routine") else "Mochi đã thức dậy!"
+                msg = "Chào buổi sáng Han! Mochi đã mở Claude, Antigravity, Grok Bot, Calendar & Gmail." if res.get("ran_morning_routine") else "Mochi đã thức dậy!"
                 self.status_item.title = "Mochi: Đang thức (Voice HUD)"
                 self.peek(msg, seconds=6.0)
             else:

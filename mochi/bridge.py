@@ -12,9 +12,11 @@ MOCHI_DIR = Path(__file__).resolve().parent
 MARK_DIR = MOCHI_DIR / "mark-lviii"
 OPENJARVIS_DIR = MOCHI_DIR / "openjarvis"
 STATE_FILE = MOCHI_DIR / "state.json"
+MOCHI_APP = Path("/Applications/Mochi.app")  # built by build_app.sh
 DALLAS_TZ = ZoneInfo("America/Chicago")
 
-MORNING_APPS = ("Spotify", "Google Chrome", "Visual Studio Code")
+# App names, or a URL for something with no Mac app.
+MORNING_APPS = ("Claude", "Antigravity", "Grok Bot", "https://calendar.google.com", "Gmail")
 
 # Phase 5 deterministic router: prevents Mark LVIII and OpenJarvis from both answering one request.
 _OPENJARVIS_PATTERNS = re.compile(
@@ -91,7 +93,8 @@ def run_morning_routine_if_needed(state_file=STATE_FILE, launcher=None, now=None
             launcher(app_name)
             opened.append(app_name)
         else:
-            res = subprocess.run(["open", "-a", app_name], capture_output=True)
+            target = [app_name] if app_name.startswith("https://") else ["-a", app_name]
+            res = subprocess.run(["open", *target], capture_output=True)
             if res.returncode == 0:
                 opened.append(app_name)
     state["last_morning_routine"] = today
@@ -105,6 +108,8 @@ def launch_mark_lviii():
     py = MARK_DIR / ".venv/bin/python"
     if not py.is_file():
         raise RuntimeError("Mark LVIII venv is not installed yet. Run Phase 1 setup first.")
+    if MOCHI_APP.is_dir():  # Launched as an app, so the Dock shows Mochi instead of Python.
+        return subprocess.Popen(["open", str(MOCHI_APP)])
     return subprocess.Popen(
         [str(py), str(MARK_DIR / "main.py")],
         cwd=str(MARK_DIR),

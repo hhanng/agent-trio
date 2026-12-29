@@ -26,9 +26,11 @@ An isolated module inside `agent-trio` that pairs a real-time voice/HUD body wit
 
 ## Daily Usage
 - **Click to wake / sleep (no clap trigger):** Click the `🤖` icon on the macOS menu bar → **`Đánh thức / Tắt Mochi (Voice HUD)`**.
-  - First wake-up each Dallas day (`America/Chicago`) automatically opens **Spotify**, **Google Chrome**, and **Visual Studio Code**.
+  - First wake-up each Dallas day (`America/Chicago`) automatically opens **Claude**, **Antigravity**, **Grok Bot**, **Google Calendar**, and **Gmail**.
   - Clicking again cleanly stops/mutes Mochi.
+- **Interrupt:** say **"Mochi, stop"** while it is talking (recognised on the Mac, needs Speech Recognition permission), or press **`ESC`**.
 - **Push-to-Talk:** Hold **`Ctrl + Space`** while Mochi's window is focused.
+- **Dock app:** `mochi/build_app.sh` builds `/Applications/Mochi.app`.
 - **Local brain test (0 API cost):**
   ```bash
   mochi/openjarvis/.venv/bin/jarvis ask --engine ollama --model qwen2.5:3b "Good morning"
@@ -40,7 +42,7 @@ An isolated module inside `agent-trio` that pairs a real-time voice/HUD body wit
   ```
 
 ## Safety & Secrets
-- Irreversible actions (**shutdown, restart, delete file, send message**) require an explicit on-screen **CONFIRM** button click (`core/confirm.py`) — the model cannot confirm its own actions.
+- Irreversible actions (**shutdown, restart, delete file, send message**) require your own yes: spoken right after Mochi asks, or the on-screen **CONFIRM** button (`core/confirm.py`) — the model cannot confirm its own actions.
 - All keys and tokens are local-only and gitignored:
   - Mark LVIII Gemini key: `mochi/mark-lviii/config/api_keys.json`
   - OpenJarvis config & OAuth: `~/.openjarvis/`
