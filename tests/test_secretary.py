@@ -197,3 +197,21 @@ def test_menubar_frames_and_latest_report(tmp_path):
     r2 = tmp_path / "b.md"
     r2.write_text("new", encoding="utf-8")
     assert menubar.latest_report(tmp_path) in (r1, r2)
+
+
+def test_progress_summary_and_html(tmp_path):
+    from datetime import date
+
+    from app import progress
+
+    records = [
+        {"date": "2026-12-29", "repo": "agent-trio", "hash": "abc1234", "subject": "Add secretary"},
+        {"date": "2026-12-29", "repo": "agent-trio", "hash": "def5678", "subject": "Add progress chart"},
+        {"date": "2026-12-28", "repo": "salon-bot", "hash": "9999999", "subject": "Fix booking"},
+    ]
+    summary = progress.summarize_activity(records, today=date(2026, 12, 29))
+    assert summary["today_count"] == 2
+    assert summary["total_year"] == 3
+    assert summary["active_days"] == 2
+    html = progress.build_progress_html(summary)
+    assert "Tiến độ công việc" in html and "agent-trio" in html
