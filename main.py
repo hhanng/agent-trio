@@ -59,6 +59,17 @@ def debate(args):
         print(f"{key.replace('_', ' ')}: {value}")
 
 
+def secretary(args):
+    import demo
+    from agents import secretary as agent
+
+    data_path = ROOT / "evals/secretary/day1.json" if args.demo else Path(args.data)
+    data = agent.load_data(data_path)
+    _, result, path = agent.run(get_llm(args, demo.SECRETARY_SCRIPT), data, out_dir=ROOT / "reports")
+    show(result)
+    print(f"Brief: {path}")
+
+
 def eval_folder(name):
     return next(p for p in sorted((ROOT / "evals" / name).iterdir()) if p.is_dir() and not p.name.startswith((".", "__")))
 
@@ -124,6 +135,10 @@ def main(argv=None):
     p.add_argument("question", nargs="?")
     p.add_argument("--rounds", type=int, default=2, choices=range(1, 5))
     p.set_defaults(run=debate, needs="question")
+
+    p = sub.add_parser("secretary", parents=[common], help="auto-accept free invites, ask on conflicts, brief Gmail/School")
+    p.add_argument("--data", default=str(ROOT / "evals/secretary/day1.json"), help="JSON file with calendar + email data")
+    p.set_defaults(run=secretary, needs=None)
 
     p = sub.add_parser("eval", parents=[common], help="score the repo agent on planted bugs")
     p.add_argument("--set", default="dev", choices=["mini", "dev", "dev_hard", "clean", "test"])

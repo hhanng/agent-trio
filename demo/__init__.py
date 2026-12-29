@@ -65,3 +65,16 @@ DEBATE_SCRIPT = [
     ))],
     "Done.",
 ]
+
+SECRETARY_SCRIPT = [
+    [("list_calendar_events", {}), ("list_pending_invites", {}), ("list_emails", {"source": "all"})],
+    [("check_conflict", {"invite_id": "inv-1"}), ("check_conflict", {"invite_id": "inv-2"}), ("check_conflict", {"invite_id": "inv-3"})],
+    [("accept_invite", {"invite_id": "inv-1"}), ("accept_invite", {"invite_id": "inv-2"}), ("accept_invite", {"invite_id": "inv-3"})],
+    [("read_email", {"email_id": "em-1"}), ("read_email", {"email_id": "em-2"}), ("read_email", {"email_id": "em-4"})],
+    [
+        ("flag_important", {"email_id": "em-1", "category": "school", "summary": "CS 340 Lab 4 due tonight 11:59 PM on Canvas.", "action": "Submit GitHub repo link before 11:59 PM."}),
+        ("flag_important", {"email_id": "em-2", "category": "work", "summary": "Recruiter Sarah Lee asked for your latest resume before the chat.", "action": "Reply with updated resume PDF."}),
+        ("flag_important", {"email_id": "em-4", "category": "school", "summary": "Spring registration advising hold requires a 2-minute form.", "action": "Submit portal form before Jan 2."}),
+    ],
+    "Demo finished: auto-accepted 2 free invites, asked approval for 1 conflicting invite, and flagged 3 important Gmail/School emails.",
+]
