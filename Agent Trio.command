@@ -10,6 +10,7 @@ while true; do
   echo "1) Điều khiển web"
   echo "2) Canh code (tìm bug trong một folder)"
   echo "3) Tranh luận (giúp quyết định)"
+  echo "4) Thư ký hằng ngày (Calendar + Gmail/School)"
   echo "q) Thoát"
   read -r -p "Chọn: " choice || exit 0
   case "$choice" in
@@ -31,7 +32,14 @@ while true; do
       read -r -p "Câu hỏi: " question
       [ -n "$question" ] && "$PY" main.py debate "$question"
       ;;
+    4)
+      if [ -f "credentials.json" ]; then
+        "$PY" main.py secretary --google --notify
+      else
+        "$PY" main.py secretary --data evals/secretary/day1.json --notify
+      fi
+      ;;
     q|Q) exit 0 ;;
-    *) echo "Gõ 1, 2, 3 hoặc q." ;;
+    *) echo "Gõ 1, 2, 3, 4 hoặc q." ;;
   esac
 done
