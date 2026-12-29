@@ -80,7 +80,26 @@ These checks lower the risk but do not remove it. Watch the browser while it wor
 
 Precision is how many of its reports were real. Recall is how many planted bugs it found. Real runs are added to `evals/results.md`.
 
-`tests/test_eval_sets.py` proves that every dev and test bug really breaks something. To improve the agent with Claude Code, see `TRAIN.md`.
+### Results (`gemini-3.8-flash`, 3 runs per row, Dec 28–29, 2026)
+
+| Set | Version | Precision | Recall | Spread (min–max recall) |
+|---|---|---|---|---|
+| dev | baseline | 1.00 | 1.00 | 1.00–1.00 |
+| clean | baseline | 1.00 | 1.00 | 1.00–1.00 (0 false alarms) |
+| dev_hard | baseline | — | — | failed (`max_steps=40` on run 1, 6/15 reported) |
+| dev_hard | round 1 (batch tool calls) | 1.00 | 0.73 | 0.67–0.80 |
+| dev_hard | round 2 (+ subtle bug checklist) | 1.00 | 0.98 | 0.93–1.00 |
+| dev_hard | round 3 (+ stop promptly when clean) | 1.00 | 0.98 | 0.93–1.00 |
+| clean | round 3 (final) | 1.00 | 1.00 | 1.00–1.00 (0 false alarms) |
+| test | baseline | 1.00 | 0.90 | 0.90–0.90 |
+| test | final (after round 3) | 1.00 | 0.90 | 0.90–0.90 |
+
+What improved the score:
+1. **Batching tool calls in `SYSTEM`** let the agent finish the 22-file `dev_hard` repo in 7–21 steps instead of hitting `max_steps=40`.
+2. **Adding a general subtle-bug checklist** (boundaries, rounding/remainder, date/timezone, untrusted-input security, cross-file contracts) raised `dev_hard` recall from **0.73 to 0.98** with **1.00 precision**.
+3. **Telling the agent to stop promptly when code looks clean** prevented `504 DEADLINE_EXCEEDED` overthinking timeouts on the 0-bug `clean` set while keeping `dev_hard` at 0.98 recall. The held-out `test` score stayed at 1.00 precision / 0.90 recall (no overfitting to `test`).
+
+`tests/test_eval_sets.py` and `tests/test_harder_eval.py` prove that every planted bug really breaks something and every clean file works. To improve the agent further, see `TRAIN.md`.
 
 ## Tests
 

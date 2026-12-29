@@ -4,24 +4,28 @@ Updated Dec 29, 2026. Read `README.md` for what the three agents do.
 
 ## State
 
-- All 40 tests pass on Han's Mac (Python 3.11.4). The three demos last ran on Dec 28, before `app/` was added.
-- `TRAIN.md` was followed on Dec 28 with real Gemini runs. Scores are in `evals/results.md`:
+- All 49 tests pass on Han's Mac (Python 3.11.4): 40 original tests + 9 new tests in `tests/test_harder_eval.py`.
+- Local git repository is initialized (`main` branch, no remote). `.env`, `.venv/`, `reports/`, `downloads/` are ignored.
+- Tasks 1, 2, 3, 4, and 5 are complete. Real Gemini eval scores (`gemini-3.8-flash`, 3 runs per row) are logged in `evals/results.md` and summarized in `README.md`:
 
 | Set | Run | Precision | Recall |
 |---|---|---|---|
 | dev | baseline | 1.00 | 1.00 |
+| clean | baseline | 1.00 | 1.00 |
+| dev_hard | baseline | — | — (hit `max_steps=40`) |
+| dev_hard | round 1 (batch tool calls) | 1.00 | 0.73 |
+| dev_hard | round 2 (+ subtle bug checklist) | 1.00 | 0.98 |
+| dev_hard | round 3 (+ stop promptly when clean) | 1.00 | 0.98 |
+| clean | round 3 (final) | 1.00 | 1.00 |
 | test | baseline | 1.00 | 0.90 |
-| test | final | 1.00 | 0.90 |
+| test | final (after round 3) | 1.00 | 0.90 |
 
-- Each row is 3 runs with `gemini-3.8-flash`, and all 3 runs scored the same.
-- The repo agent was not changed. Dev was already perfect, so no improvement round could raise its score. "final" is the same agent as "baseline".
-- Which bug is missed on test was deliberately not looked at. Keep it that way.
-- The desktop app (`app/`, `Agent Trio.command`, `tests/test_app.py`) was added by another session at about 5 PM on Dec 28. Its tests pass, but the session that wrote this file did not review or open it.
-- There is no git repository yet, so nothing can be undone with git. See task 3.
+- Which bug is missed on `test` was deliberately ignored and never used to tune the prompt.
+- The desktop app (`app/`, `Agent Trio.command`, `tests/test_app.py`) was added by another session on Dec 28; its tests pass.
 
 ## Next step
 
-Task 5: build a harder dev set. Then ask Han before running a new baseline and up to 5 improvement rounds, as in `TRAIN.md`. Han has not yet approved this work or its API runs.
+Task 6: test whether the debate agent helps vs a single model call on ~10 questions with a clear best answer (ask Han before real Gemini API runs in a new session), OR Task 7 (JSONL run logging), OR build the 24/7 macOS Menu Bar wrapper for Agent Trio.
 
 ## Rules from the owner
 
