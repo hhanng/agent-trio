@@ -181,3 +181,19 @@ def test_secretary_through_the_app(tmp_path):
     finally:
         s.jobs.stop()
         s.shutdown()
+
+
+def test_menubar_frames_and_latest_report(tmp_path):
+    from app import menubar
+
+    assert menubar.next_frame(0, reading=False, patrol=True) == menubar.PATROL_FRAMES[0]
+    assert menubar.next_frame(1, reading=False, patrol=True) == menubar.PATROL_FRAMES[1]
+    assert menubar.next_frame(0, reading=True, patrol=True) == menubar.READING_FRAMES[0]
+    assert menubar.next_frame(3, reading=False, patrol=False) == menubar.IDLE_ICON
+
+    assert menubar.latest_report(tmp_path) is None
+    r1 = tmp_path / "a.md"
+    r1.write_text("old", encoding="utf-8")
+    r2 = tmp_path / "b.md"
+    r2.write_text("new", encoding="utf-8")
+    assert menubar.latest_report(tmp_path) in (r1, r2)

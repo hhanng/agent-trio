@@ -4,3 +4,4 @@ google-auth-oauthlib>=1.2
 playwright>=1.50
 python-dotenv>=1.0
 pytest>=8.0
+rumps>=0.4; sys_platform == "darwin"
