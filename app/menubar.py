@@ -106,7 +106,7 @@ def make_peek_buddy(on_click):
     img_view.layer().setMasksToBounds_(True)
     root_view.addSubview_(img_view)
 
-    label = AppKit.NSTextField.labelWithString_("Agent Trio")
+    label = AppKit.NSTextField.labelWithString_("Mochi")
     label.setFrame_(Foundation.NSMakeRect(56, 10, width - 68, 36))
     label.setTextColor_(AppKit.NSColor.colorWithCalibratedRed_green_blue_alpha_(0.12, 0.16, 0.11, 1.0))
     label.setFont_(AppKit.NSFont.systemFontOfSize_weight_(12.5, AppKit.NSFontWeightSemibold))
@@ -187,7 +187,7 @@ def run_menubar():
                 self.status_item,
                 None,
                 rumps.MenuItem("Đánh thức / Tắt Mochi (Voice HUD)", callback=self.toggle_mochi),
-                rumps.MenuItem("Mở cửa sổ Agent Trio", callback=self.open_app),
+                rumps.MenuItem("Mở cửa sổ Mochi", callback=self.open_app),
                 rumps.MenuItem("Thư ký: Đọc lịch & Gmail ngay", callback=self.check_now),
                 rumps.MenuItem("Xem biểu đồ tiến độ (Ngày/Tháng/Năm)", callback=self.open_progress),
                 rumps.MenuItem("Mở báo cáo gần nhất", callback=self.open_latest),
@@ -257,7 +257,7 @@ def run_menubar():
             if report:
                 subprocess.Popen(["open", "-e", str(report)])
             else:
-                google_bridge.notify_mac("Agent Trio", "Chưa có báo cáo nào trong reports/.")
+                google_bridge.notify_mac("Mochi", "Chưa có báo cáo nào trong reports/.")
 
         def check_now(self, _):
             self.start_check(background=False)

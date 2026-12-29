@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Agent Trio</title>
+<title>Mochi</title>
 <style>
 @font-face{font-family:BVP;font-weight:400;src:url(/fonts/latin-400.woff2)}
 @font-face{font-family:BVP;font-weight:600;src:url(/fonts/latin-600.woff2)}
@@ -115,7 +115,7 @@ nav b{font-size:21px}nav span{display:none}
 </nav>
 <main>
 <div class="topbar">
-<div class="ticker" aria-label="Giới thiệu"><span>AGENT TRIO · 1 vòng lặp tự viết, 0 framework · Lướt web có chốt duyệt · Soi code 0.98 recall trên dev_hard · Tranh luận đa góc nhìn · Thư ký tự nhận lịch trống, hỏi khi trùng lịch cá nhân, tóm tắt Gmail &amp; School mỗi ngày</span></div>
+<div class="ticker" aria-label="Giới thiệu"><span>MOCHI · Trợ lý AI cá nhân của Han · 1 vòng lặp tự viết, 0 framework · Giọng nói Mark LVIII + Não local OpenJarvis · Thư ký Gmail &amp; Calendar · iMessage Voice Twin · Soi code 0.98 recall</span></div>
 <div class="themes" role="group" aria-label="Chọn giao diện">
 <button type="button" data-theme="wine"><i class="dot" style="background:#ffb1c8"></i>Wine</button>
 <button type="button" data-theme="midnight"><i class="dot" style="background:#38bdf8"></i>Midnight</button>
@@ -170,7 +170,7 @@ async function post(path, body = {}) {
     const data = await r.json();
     if (!r.ok) fail(data.error);
     return data;
-  } catch { fail("App đã tắt. Đóng cửa sổ này rồi mở lại Agent Trio."); return {}; }
+  } catch { fail("Mochi đã tắt. Đóng cửa sổ này rồi mở lại Mochi."); return {}; }
 }
 function bottom(e) {
   const near = out.scrollHeight - out.scrollTop - out.clientHeight < 140;
@@ -303,8 +303,8 @@ const SHOW = {
     const r = el("button", "plain", "Mở báo cáo"); r.type = "button"; r.onclick = () => post("/report"); out.append(r);
   },
   result(e) { bottom(el("p", "text answer", e.complete ? e.text : `Agent dừng giữa chừng. ${e.text}`)); },
-  ask(e) { asking = e.id; $("question").textContent = vietnamese(e.question); askBox.hidden = false; $("no").focus(); document.title = "Agent đang hỏi bạn"; },
-  answered() { hideAsk(); document.title = "Agent Trio"; },
+  ask(e) { asking = e.id; $("question").textContent = vietnamese(e.question); askBox.hidden = false; $("no").focus(); document.title = "Mochi đang hỏi bạn"; },
+  answered() { hideAsk(); document.title = "Mochi"; },
   done(e) { busy(false); step(`Xong sau ${e.seconds} giây`); },
   stopped() { busy(false); step("Đã dừng"); },
   error(e) { busy(false); fail(e.text); }
