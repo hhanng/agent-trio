@@ -1,0 +1,52 @@
+[
+  {
+    "path": "slots.py",
+    "line": 6,
+    "title": "Back-to-back bookings count as overlapping"
+  },
+  {
+    "path": "slots.py",
+    "line": 14,
+    "title": "The last slot of the day is missing"
+  },
+  {
+    "path": "pricing.py",
+    "line": 3,
+    "title": "Expired coupons work and valid ones do not"
+  },
+  {
+    "path": "pricing.py",
+    "line": 10,
+    "title": "Leftover cents are lost"
+  },
+  {
+    "path": "storage.py",
+    "line": 9,
+    "title": "Old bookings are erased before they are read"
+  },
+  {
+    "path": "storage.py",
+    "line": 19,
+    "title": "Path traversal"
+  },
+  {
+    "path": "reminders.py",
+    "line": 5,
+    "title": "Ignores whole days"
+  },
+  {
+    "path": "reminders.py",
+    "line": 12,
+    "title": "Changes the list while looping over it"
+  },
+  {
+    "path": "stats.py",
+    "line": 6,
+    "title": "Every count is one too high"
+  },
+  {
+    "path": "stats.py",
+    "line": 12,
+    "title": "Mixes the same month of different years"
+  }
+]

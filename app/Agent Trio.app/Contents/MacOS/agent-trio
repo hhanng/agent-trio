@@ -1,0 +1,7 @@
+#!/bin/bash
+PROJECT="$HOME/projects/100 agents/agent-trio"
+if [ ! -x "$PROJECT/.venv/bin/python" ]; then
+  osascript -e 'display alert "Không tìm thấy Agent Trio" message "Folder projects/100 agents/agent-trio đã bị dời, hoặc chưa chạy setup.sh."'
+  exit 1
+fi
+exec "$PROJECT/.venv/bin/python" "$PROJECT/app/server.py" --detach

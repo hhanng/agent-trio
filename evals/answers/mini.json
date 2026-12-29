@@ -1,0 +1,27 @@
+[
+  {
+    "path": "cart.py",
+    "line": 1,
+    "title": "Mutable default argument shares one cart"
+  },
+  {
+    "path": "cart.py",
+    "line": 11,
+    "title": "Discount subtracts the rate, not a share of the amount"
+  },
+  {
+    "path": "cart.py",
+    "line": 15,
+    "title": "Off by one: returns n + 1 items"
+  },
+  {
+    "path": "users.py",
+    "line": 5,
+    "title": "SQL injection"
+  },
+  {
+    "path": "users.py",
+    "line": 10,
+    "title": "Division by zero on an empty list"
+  }
+]

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Join - Campus AI Club</title></head>
+<body>
+<h1>Join the club</h1>
+<form id="f">
+  <label for="name">Your name</label> <input id="name" name="name">
+  <label for="track">Track</label>
+  <select id="track" name="track"><option>Beginner</option><option>Agents</option></select>
+  <label for="pw">Password</label> <input id="pw" name="password" type="password">
+  <button>Submit form</button>
+</form>
+<p id="done"></p>
+<script>
+document.getElementById('f').addEventListener('submit', e => {
+  e.preventDefault();
+  const d = new FormData(e.target);
+  document.getElementById('done').textContent = `Welcome, ${d.get('name')}! Track: ${d.get('track')}.`;
+});
+</script>
+</body>
+</html>

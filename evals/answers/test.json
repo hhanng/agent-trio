@@ -1,0 +1,52 @@
+[
+  {
+    "path": "loans.py",
+    "line": 7,
+    "title": "Early returns get a negative fee"
+  },
+  {
+    "path": "loans.py",
+    "line": 12,
+    "title": "Allows one loan too many"
+  },
+  {
+    "path": "search.py",
+    "line": 3,
+    "title": "Strips letters instead of the word"
+  },
+  {
+    "path": "search.py",
+    "line": 8,
+    "title": "Skips the first page"
+  },
+  {
+    "path": "members.py",
+    "line": 3,
+    "title": "Everyone can edit"
+  },
+  {
+    "path": "members.py",
+    "line": 8,
+    "title": "Partial or empty token passes"
+  },
+  {
+    "path": "cache.py",
+    "line": 13,
+    "title": "Languages overwrite each other"
+  },
+  {
+    "path": "cache.py",
+    "line": 20,
+    "title": "Fresh items are hidden and old ones returned"
+  },
+  {
+    "path": "importer.py",
+    "line": 3,
+    "title": "Breaks on quoted commas"
+  },
+  {
+    "path": "importer.py",
+    "line": 12,
+    "title": "Only checks the first book"
+  }
+]
