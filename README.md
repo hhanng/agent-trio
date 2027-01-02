@@ -8,6 +8,10 @@ Three AI agents on one hand-written agent loop. No LangChain, no CrewAI.
 | **repo** | Reads a code repo and writes a bug report | Coding agent, evals |
 | **debate** | Proposer and Critic argue, then a Judge decides | Multi-agent |
 
+## Demo
+
+![Animated tutorial: how agent-trio works](demo.gif)
+
 ## How it works
 
 ```mermaid
